@@ -8,8 +8,8 @@
 
 ## Links
 
-- GitHub repository: publish this folder as `final-exam-sharipova`.
-- Live app: add the GitHub Pages URL after deployment.
+- GitHub repository: https://github.com/Malikaa09-shar/final-exam-sharipova
+- Live app: https://malikaa09-shar.github.io/final-exam-sharipova/ (enable GitHub Pages in repository Settings → Pages).
 
 ## What it does
 
