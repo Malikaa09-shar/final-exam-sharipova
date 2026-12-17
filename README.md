@@ -9,7 +9,8 @@
 ## Links
 
 - GitHub repository: https://github.com/Malikaa09-shar/final-exam-sharipova
-- Live app: https://malikaa09-shar.github.io/final-exam-sharipova/ (enable GitHub Pages in repository Settings → Pages).
+- Live app: https://malikaa09-shar.github.io/final-exam-sharipova/ (published with GitHub Pages).
+- Database: Supabase schema is ready in `supabase.sql`; the app currently uses local preview until a project URL and public anon key are configured in `app.js`.
 
 ## What it does
 
