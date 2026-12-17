@@ -18,7 +18,7 @@
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
     : null;
 
-  let state = { habits: [], checkins: [], loading: false, error: "", success: "" };
+  let state = { habits: [], checkins: [], loading: false, error: "", success: "", showArchived: false };
   let toastTimer = null;
   const savedNickname = localStorage.getItem("greenpulse-nickname") || "";
   nicknameInput.value = savedNickname;
@@ -76,7 +76,7 @@
     state.error = "";
     try {
       if (client) {
-        const response = await client.from("habits").select("*").eq("nickname", nickname).eq("archived", false).order("created_at", { ascending: false });
+        const response = await client.from("habits").select("*").eq("nickname", nickname).order("created_at", { ascending: false });
         if (response.error) throw response.error;
         state.habits = response.data || [];
         if (state.habits.length) {
@@ -89,7 +89,7 @@
         }
       } else {
         const local = readLocal();
-        state.habits = local.habits.filter(function (habit) { return habit.nickname === nickname && !habit.archived; });
+        state.habits = local.habits.filter(function (habit) { return habit.nickname === nickname; });
         const ids = new Set(state.habits.map(function (habit) { return habit.id; }));
         state.checkins = local.checkins.filter(function (checkin) { return ids.has(checkin.habit_id); });
       }
@@ -163,6 +163,25 @@
     render();
   }
 
+  async function updateArchive(habitId, archived) {
+    try {
+      if (client) {
+        const result = await client.from("habits").update({ archived: archived }).eq("id", habitId).eq("nickname", HabitRules.validateNickname(nicknameInput.value).value).select().single();
+        if (result.error) throw result.error;
+      } else {
+        state.habits = HabitRules.setArchived(state.habits, habitId, archived);
+        writeLocal();
+      }
+      state.habits = HabitRules.setArchived(state.habits, habitId, archived);
+      state.success = archived ? "Habit archived. Its history is safe." : "Habit restored.";
+      showToast(state.success, false);
+    } catch (error) {
+      state.error = error.message || "Could not update this habit.";
+      showToast(state.error, true);
+    }
+    render();
+  }
+
   function updateOverview() {
     const recent = state.checkins.filter(function (entry) {
       return entry.checkin_date >= HabitRules.shiftDate(today, -6) && entry.checkin_date <= today;
@@ -172,7 +191,10 @@
     document.getElementById("weekCaption").textContent = recent.length === 1 ? "check-in" : "check-ins";
     document.getElementById("xpTotal").textContent = String(xp.xp);
     document.getElementById("levelTotal").textContent = String(xp.level);
-    document.getElementById("habitCount").textContent = state.habits.length + (state.habits.length === 1 ? " habit" : " habits");
+    const activeCount = HabitRules.visibleHabits(state.habits, false).length;
+    const archivedCount = state.habits.length - activeCount;
+    document.getElementById("habitCount").textContent = (state.showArchived ? archivedCount : activeCount) + (state.showArchived ? " archived" : activeCount === 1 ? " habit" : " habits");
+    document.getElementById("archiveCount").textContent = String(archivedCount);
   }
 
   function renderHabit(habit) {
@@ -205,10 +227,14 @@
     const daysLabel = el("div", "days-label"); daysLabel.append(el("span", "", "14 DAYS AGO"), el("span", "", "TODAY")); card.append(daysLabel);
 
     const row = el("div", "checkin-row");
-    row.append(el("span", "checkin-note", week.complete ? "Weekly goal reached — nice work." : "Small, steady progress adds up."));
-    const button = el("button", "button button-primary", checkedToday ? "Checked in today ✓" : "Check in today · +10 XP");
-    button.type = "button"; button.disabled = checkedToday || state.loading; button.dataset.checkin = habit.id;
-    row.append(button); card.append(row);
+    row.append(el("span", "checkin-note", state.showArchived ? "Archived · check-in history preserved." : week.complete ? "Weekly goal reached — nice work." : "Small, steady progress adds up."));
+    const action = el("button", state.showArchived ? "button button-quiet archive-button" : "button button-primary", state.showArchived ? "Restore habit" : checkedToday ? "Checked in today ✓" : "Check in today · +10 XP");
+    action.type = "button";
+    if (state.showArchived) action.dataset.restore = habit.id;
+    else { action.disabled = checkedToday || state.loading; action.dataset.checkin = habit.id; }
+    const archive = el("button", "button button-quiet archive-button", state.showArchived ? "Keep archived" : "Archive");
+    archive.type = "button"; archive.disabled = state.showArchived; archive.dataset.archive = habit.id;
+    row.append(action, archive); card.append(row);
     return card;
   }
 
@@ -222,9 +248,19 @@
       const retry = el("button", "retry-button", "Try again"); retry.type = "button"; retry.id = "retryLoad"; statusPanel.appendChild(retry);
     } else if (state.success) setStatus(state.success, "success-panel");
     else setStatus(client ? "Synced with Supabase" : "Preview mode · saved on this device", "");
-    state.habits.forEach(function (habit) { list.appendChild(renderHabit(habit)); });
-    emptyPanel.hidden = state.loading || Boolean(state.error) || state.habits.length > 0;
-    if (!state.habits.length && !state.loading && !state.error) statusPanel.hidden = false;
+    const visible = HabitRules.visibleHabits(state.habits, state.showArchived);
+    visible.forEach(function (habit) { list.appendChild(renderHabit(habit)); });
+    const emptyTitle = document.getElementById("emptyTitle");
+    const emptyCopy = document.getElementById("emptyCopy");
+    emptyTitle.textContent = state.showArchived ? "No archived habits" : "Your first habit starts here";
+    emptyCopy.textContent = state.showArchived ? "Habits you archive stay here with their full check-in history. Restore one any time." : "Add one small sport goal. You can check in once a day and watch your streak grow.";
+    document.getElementById("jumpToForm").hidden = state.showArchived;
+    emptyPanel.hidden = state.loading || Boolean(state.error) || visible.length > 0;
+    document.getElementById("activeTab").classList.toggle("is-active", !state.showArchived);
+    document.getElementById("activeTab").setAttribute("aria-pressed", String(!state.showArchived));
+    document.getElementById("archiveTab").classList.toggle("is-active", state.showArchived);
+    document.getElementById("archiveTab").setAttribute("aria-pressed", String(state.showArchived));
+    if (!visible.length && !state.loading && !state.error) statusPanel.hidden = false;
     document.getElementById("connectionLabel").textContent = client ? "DATABASE CONNECTED" : "LOCAL PREVIEW";
     document.querySelector(".connection i").style.background = client ? "var(--green)" : "var(--warn)";
   }
@@ -234,7 +270,13 @@
   list.addEventListener("click", function (event) {
     const button = event.target.closest("[data-checkin]");
     if (button) checkIn(button.dataset.checkin, button);
+    const archive = event.target.closest("[data-archive]");
+    if (archive) updateArchive(archive.dataset.archive, true);
+    const restore = event.target.closest("[data-restore]");
+    if (restore) updateArchive(restore.dataset.restore, false);
   });
+  document.getElementById("activeTab").addEventListener("click", function () { state.showArchived = false; render(); });
+  document.getElementById("archiveTab").addEventListener("click", function () { state.showArchived = true; render(); });
   statusPanel.addEventListener("click", function (event) {
     if (event.target.id === "retryLoad") loadData();
   });

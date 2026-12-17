@@ -110,6 +110,16 @@
     return { xp: xp, level: Math.floor(xp / 100) + 1, toNextLevel: 100 - (xp % 100) };
   }
 
+  function visibleHabits(habits, showArchived) {
+    return habits.filter(function (habit) { return Boolean(habit.archived) === Boolean(showArchived); });
+  }
+
+  function setArchived(habits, habitId, archived) {
+    return habits.map(function (habit) {
+      return habit.id === habitId ? Object.assign({}, habit, { archived: Boolean(archived) }) : habit;
+    });
+  }
+
   function lastFourteenDays(today) {
     const days = [];
     for (let offset = 13; offset >= 0; offset -= 1) days.push(shiftDate(today, -offset));
@@ -127,6 +137,8 @@
     streakStats: streakStats,
     weeklyProgress: weeklyProgress,
     xpSummary: xpSummary,
+    visibleHabits: visibleHabits,
+    setArchived: setArchived,
     lastFourteenDays: lastFourteenDays
   });
 })(window);

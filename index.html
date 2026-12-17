@@ -35,6 +35,11 @@
         <span id="habitCount" class="count-badge">0 habits</span>
       </div>
 
+      <nav class="view-tabs" aria-label="Habit views">
+        <button id="activeTab" class="view-tab is-active" type="button" aria-pressed="true">Active</button>
+        <button id="archiveTab" class="view-tab" type="button" aria-pressed="false">Archived <span id="archiveCount">0</span></button>
+      </nav>
+
       <div id="statusPanel" class="status-panel" role="status" aria-live="polite">
         <span class="spinner" aria-hidden="true"></span><span id="statusText">Loading your habits…</span>
       </div>
@@ -43,8 +48,8 @@
 
       <section id="emptyPanel" class="empty-panel" hidden>
         <div class="empty-icon" aria-hidden="true">＋</div>
-        <h3>Your first habit starts here</h3>
-        <p>Add one small sport goal. You can check in once a day and watch your streak grow.</p>
+        <h3 id="emptyTitle">Your first habit starts here</h3>
+        <p id="emptyCopy">Add one small sport goal. You can check in once a day and watch your streak grow.</p>
         <button class="button button-quiet" type="button" id="jumpToForm">Create a sport habit</button>
       </section>
 

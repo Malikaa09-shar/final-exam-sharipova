@@ -4,7 +4,7 @@
 **Project:** 5 — Habit and Streak Tracker  
 **Theme:** Cyber Neon, dark green accent  
 **Data topic:** Sport habits  
-**Change request:** Archive a habit (hide it, do not delete it)
+**Special rule:** Archive a habit (hide it, do not delete it)
 
 ## Links
 
@@ -16,7 +16,7 @@
 - Create a sport habit with a nickname and a weekly goal.
 - Check in once per day; duplicate and future check-ins are blocked.
 - See the last 14 days, weekly progress, current streak, longest streak, XP, and level.
-- Archive a habit by hiding it while preserving the habit and check-in records. Restore it from the archive.
+- Archive a habit by hiding it while preserving the database row and check-in history. Restore it from the Archived tab.
 - Show loading, empty, error, preview, and success states. The layout supports phone widths from 375 px.
 - Use Supabase for shared online data, or local storage for a quick browser preview.
 
@@ -64,4 +64,4 @@ Open `tests.html` in a browser. It checks nickname validation, weekly goal bound
 
 ## Exam commit plan
 
-Make at least eight commits during the exam, committing after each working step. At minute 60, commit the requested archive change with a message beginning `CHANGE:`. Both contributors should use their own GitHub account for their own work.
+Make at least eight commits during the exam, committing after each working step. The Moodle card’s archive rule is implemented as a core feature. At minute 60, apply the teacher’s separate change request and start that commit message with `CHANGE:`. Both contributors should use their own GitHub account for their own work.
