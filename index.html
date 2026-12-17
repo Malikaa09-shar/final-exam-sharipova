@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07130f">
+  <title>GreenPulse — Habit &amp; Streak Tracker</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="logic.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="GreenPulse home"><span class="brand-mark">G</span><span>green<span class="accent">pulse</span></span></a>
+      <span class="connection"><i aria-hidden="true"></i><span id="connectionLabel">Starting…</span></span>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="pageTitle">
+        <p class="eyebrow">SPORT · SMALL STEPS, STRONG STREAKS</p>
+        <h1 id="pageTitle">Show up.<br><span>Stack the days.</span></h1>
+        <p class="hero-copy">Build a sport habit one check-in at a time. Your progress belongs to you.</p>
+      </section>
+
+      <section class="summary-row" aria-label="Your weekly overview">
+        <div class="summary-main"><span class="summary-label">THIS WEEK</span><strong id="weekTotal">0</strong><span id="weekCaption">check-ins</span></div>
+        <div class="summary-side"><span class="summary-label">TOTAL XP</span><strong id="xpTotal">0</strong></div>
+        <div class="summary-side"><span class="summary-label">LEVEL</span><strong id="levelTotal">1</strong></div>
+      </section>
+
+      <div class="section-heading">
+        <div><p class="eyebrow">YOUR ROUTINE</p><h2>Sport habits</h2></div>
+        <span id="habitCount" class="count-badge">0 habits</span>
+      </div>
+
+      <div id="statusPanel" class="status-panel" role="status" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span><span id="statusText">Loading your habits…</span>
+      </div>
+
+      <div id="habitList" class="habit-list" aria-live="polite"></div>
+
+      <section id="emptyPanel" class="empty-panel" hidden>
+        <div class="empty-icon" aria-hidden="true">＋</div>
+        <h3>Your first habit starts here</h3>
+        <p>Add one small sport goal. You can check in once a day and watch your streak grow.</p>
+        <button class="button button-quiet" type="button" id="jumpToForm">Create a sport habit</button>
+      </section>
+
+      <section class="form-section" id="newHabitSection" aria-labelledby="formTitle">
+        <div class="section-heading form-heading"><div><p class="eyebrow">START SIMPLE</p><h2 id="formTitle">Add a habit</h2></div><span class="form-icon" aria-hidden="true">＋</span></div>
+        <form id="habitForm" class="habit-form">
+          <div class="field"><label for="nickname">Your nickname</label><input id="nickname" name="nickname" type="text" minlength="2" maxlength="20" autocomplete="nickname" placeholder="e.g. Malika" required><small>Nickname only — no account or password.</small></div>
+          <div class="field"><label for="habitName">Sport habit</label><input id="habitName" name="habitName" type="text" minlength="2" maxlength="40" placeholder="e.g. Morning walk" required></div>
+          <div class="field"><label for="weeklyGoal">Weekly goal</label><select id="weeklyGoal" name="weeklyGoal" required><option value="3">3 days per week</option><option value="4">4 days per week</option><option value="5" selected>5 days per week</option><option value="6">6 days per week</option><option value="7">Every day</option></select></div>
+          <button class="button button-primary" type="submit"><span>Add sport habit</span><span aria-hidden="true">↗</span></button>
+        </form>
+      </section>
+    </main>
+
+    <footer class="footer"><span>GreenPulse · Habit &amp; Streak Tracker</span><span>Made by Malika Sharipova</span></footer>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
