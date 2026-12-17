@@ -52,6 +52,8 @@ In GitHub, open **Settings → Pages**, choose branch `main` and folder `/ (root
 
 Open `tests.html` in a browser. It checks nickname validation, weekly goal bounds, duplicate check-ins, streak calculation, and XP/level calculation. All five tests should pass without connecting to Supabase.
 
+**Local logic check:** 5 / 5 self-tests passed on 17 December 2026.
+
 ## AI log
 
 1. Prompt: “Final Exam Part 2: Build and Deploy…” — used to extract the required files, database rules, schedule, and grading checklist.
